@@ -134,9 +134,9 @@ def s_end(t, t0):
     o += TXT("BEFORE YOU ARGUE…", 540, 220, t, t0 + 0.1, 76, "#fff")
     if t >= T("angry") - 0.2:
         o += G(f'<rect x="-210" y="-90" width="420" height="180" rx="40" fill="{RED}" stroke="{OL}" stroke-width="9"/>' + text("ANGRY?", 0, 30, 84, "#fff"), 540, 470, pop(t, T("angry") - 0.2), rot=-3)
-    hung = t >= T("hungry", 2) - 0.2
+    hung = t >= (T("angry") + 0.8) - 0.2
     if hung:
-        o += G(f'<rect x="-230" y="-90" width="460" height="180" rx="40" fill="{ORANGE}" stroke="{OL}" stroke-width="9"/>' + text("HUNGRY?", 0, 30, 84, "#fff"), 540, 690, pop(t, T("hungry", 2) - 0.2), rot=3)
+        o += G(f'<rect x="-230" y="-90" width="460" height="180" rx="40" fill="{ORANGE}" stroke="{OL}" stroke-width="9"/>' + text("HUNGRY?", 0, 30, 84, "#fff"), 540, 690, pop(t, (T("angry") + 0.8) - 0.2), rot=3)
     o += brainy(420, 1060, 0.6, t, eyes="happy" if hung else "open", mouth_="grin" if hung else "flat", talk=talk(t), arms=((20, 0), (-70, -30)),
                 props={"R": snack()} if hung else {})
     return o
@@ -154,7 +154,7 @@ BEATS = [
     (0.0, lambda t: s_open(t, 0.0)),
     (OFF, lambda t: s_hook(t, OFF)),
     (T("researchers") - 0.1, lambda t: s_study(t, T("researchers") - 0.1)),
-    (T("five") - 0.2, lambda t: s_app(t, T("five") - 0.2)),
+    (T("5") - 0.2, lambda t: s_app(t, T("5") - 0.2)),
     (T("result") - 0.1, lambda t: s_result(t, T("result") - 0.1)),
     (T("hunger") - 0.1, lambda t: s_numbers(t, T("hunger") - 0.1)),
     (T("even") - 0.1, lambda t: s_controls(t, T("even") - 0.1)),
@@ -163,12 +163,12 @@ BEATS = [
     (T("so") - 0.1, lambda t: s_end(t, T("so") - 0.1)),
 ]
 HITS = [(0.0, 22, "#fff"), (T0("scientists") - 0.1, 16, YEL), (T("hangry"), 16, YEL), (T("real"), 10, MINT), (T("64"), 10, YEL), (T("angrier"), 14, RED), (T("37%"), 12, ORANGE), (T("34%"), 12, RED),
-        (T("lab"), 12, RED), (T("fight"), 8, BLUE), (T("hungry", 2), 12, ORANGE)]
+        (T("lab"), 12, RED), (T("fight"), 8, BLUE), ((T("angry") + 0.8), 12, ORANGE)]
 FX = [("impact", 0.0), ("whoosh", 0.05), ("impact", T0("scientists") - 0.1), ("pop", 0.3 + OFF), ("buzzer", 0.8 + OFF), ("pop", T("skipped")), ("impact", T("hangry")), ("ding", T("real")), ("pop", T("uk")), ("whoosh", T("64") - 0.2),
-      ("impact", T("64")), ("pop", T("3")), ("pop", T("five")), ("pop", T("app")), ("tick", T("hungry")), ("tick", T("feel")),
+      ("impact", T("64")), ("pop", T("3")), ("pop", T("5")), ("pop", T("app")), ("tick", T("hungry")), ("tick", T("feel")),
       ("pop", T("hungrier")), ("buzzer", T("angrier")), ("pop", T("less")), ("impact", T("37%")), ("impact", T("34%")), ("pop", T("ups")),
       ("pop", T("age")), ("pop", T("sex")), ("pop", T("diet")), ("impact", T("accounting")), ("buzzer", T("lab")), ("pop", T("work")), ("pop", T("home")),
-      ("pop", T("everywhere")), ("ding", T("knowing")), ("pop", T("aware")), ("impact", T("fight")), ("impact", T("angry") - 0.2), ("ding", T("hungry", 2) - 0.2)]
+      ("pop", T("everywhere")), ("ding", T("knowing")), ("pop", T("aware")), ("impact", T("fight")), ("impact", T("angry") - 0.2), ("ding", (T("angry") + 0.8) - 0.2)]
 setup(BEATS, HITS, FX, "ep005-hangry.mp4",
       "hangry snapped lunch science real uk austria adults weeks hungry feel hungrier angrier irritable pleasure hunger irritability anger "
       "age sex diet lab life work home everywhere good aware mood fight argument angry")
