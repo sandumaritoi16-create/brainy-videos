@@ -2,6 +2,9 @@ import os, sys, math, random
 os.environ["EP_DIR"] = "/home/claude/ep006"
 sys.path.insert(0, "/home/claude/toon")
 from engine import *
+OFF = float(open(EP + '/hook_off').read())
+T = rehook_T(OFF)
+T0 = lambda w, n=1: make3.T(w, n)  # includes hook words
 
 def note(col=YEL, s=1.0):
     return G(f'<ellipse cx="-14" cy="34" rx="24" ry="18" fill="{col}" stroke="{OL}" stroke-width="6" transform="rotate(-20 -14 34)"/>'
@@ -179,8 +182,19 @@ def s_end(t, t0):
         o += P("WHICH SONG GIVES YOU CHILLS?", 540, 1230, t, T("comments"), 38, "#fff")
     return o
 
+def s_open(t, t0):
+    art = listener(540, 820, 1.0 * (0.7 + 0.3 * ease(k(t, 0, 0.2))), t, eyes="wide", mouth_="open", rot=4 * math.sin(t * 12), blink_off=1) + bumps(t, 540, 820, 24, 250)
+    if t >= T0("release") - 0.1:
+        r = random.Random(5)
+        for i in range(22):
+            a = r.uniform(0, 6.28); d = 560 * ease(k(t, T0("release") - 0.1, 0.7)) * r.uniform(0.45, 1)
+            art += G(dopa(t, i), 540 + d * math.cos(a), 820 + d * math.sin(a), 1.0)
+    if t >= T0("food") - 0.2: art += G(f'<circle r="110" fill="#fff" stroke="{OL}" stroke-width="9"/>' + cookie(60), 860, 1120, pop(t, T0("food") - 0.2))
+    return shock_open(t, art, 0, T0("same") - 0.2, "MUSIC = FOOD?!", "SAME REWARD CHEMICAL", "#1a0a40", "#2e1466", YEL, MINT)
+
 BEATS = [
-    (0.0, lambda t: s_hook(t, 0.0)),
+    (0.0, lambda t: s_open(t, 0.0)),
+    (OFF, lambda t: s_hook(t, OFF)),
     (T("at") - 0.1, lambda t: s_mcgill(t, T("at") - 0.1)),
     (T("then", 2) - 0.1, lambda t: s_scan(t, T("then", 2) - 0.1)),
     (T("during") - 0.1, lambda t: s_dopa(t, T("during") - 0.1)),
@@ -190,9 +204,9 @@ BEATS = [
     (T("so") - 0.1, lambda t: s_drop(t, T("so") - 0.1)),
     (T("music", 3) - 0.1, lambda t: s_end(t, T("music", 3) - 0.1)),
 ]
-HITS = [(T("goosebumps") - 0.2, 14, YEL), (T("chills"), 10, BLUE), (T("dopamine"), 16, YEL), (T("neutral"), 6, BLUE), (T("peak"), 10, YEL),
+HITS = [(0.0, 22, "#fff"), (T0("release") - 0.1, 14, YEL), (T0("same") - 0.2, 16, MINT), (T("goosebumps") - 0.2, 14, YEL), (T("chills"), 10, BLUE), (T("dopamine"), 16, YEL), (T("neutral"), 6, BLUE), (T("peak"), 10, YEL),
         (T("before"), 10, YEL), (T("rewards"), 16, YEL), (T("real") - 0.1, 10, YEL)]
-FX = [("pop", 0.1), ("impact", T("goosebumps") - 0.2), ("pop", T("scientists")), ("pop", T("mcgill")), ("pop", T("bring")), ("pop", T("bring") + 0.2),
+FX = [("impact", 0.0), ("whoosh", 0.05), ("impact", T0("same") - 0.1), ("pop", 0.1 + OFF), ("impact", T("goosebumps") - 0.2), ("pop", T("scientists")), ("pop", T("mcgill")), ("pop", T("bring")), ("pop", T("bring") + 0.2),
       ("pop", T("bring") + 0.4), ("pop", T("bring") + 0.6), ("impact", T("chills")), ("pop", T("scanned")), ("impact", T("dopamine")), ("pop", T("reward")),
       ("pop", T("food")), ("pop", T("heart")), ("pop", T("breathing")), ("pop", T("skin")), ("pop", T("temperature")), ("whoosh", T("intense")),
       ("buzzer", T("less")), ("ding", T("peak")), ("ding", T("before")), ("pop", T("different")), ("pop", T("anticipating")), ("impact", T("rewards")),

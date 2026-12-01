@@ -2,6 +2,9 @@ import os, sys, math, random
 os.environ["EP_DIR"] = "/home/claude/ep003"
 sys.path.insert(0, "/home/claude/toon")
 from engine import *
+OFF = float(open(EP + '/hook_off').read())
+T = rehook_T(OFF)
+T0 = lambda w, n=1: make3.T(w, n)  # includes hook words
 
 GUT, GUT_D = "#ff9a8a", "#e0675a"
 COIL = "M-150,-90 H150 Q200,-90 200,-45 Q200,0 150,0 H-150 Q-200,0 -200,45 Q-200,90 -150,90 H150"
@@ -189,8 +192,17 @@ def s_end(t, t0):
     o += P("IT HAS NEURONS", 540, 1180, t, T("neurons", 2), 50, MINT, OL)
     return o
 
+def s_open(t, t0):
+    art = (G(gut(t, "wide" if False else "open", "grin", talk(t) * 0.5, glow=1.0, hat="brain"), 540, 980, 1.35 * (0.6 + 0.4 * ease(k(t, 0, 0.25))))
+           + (brainy(540, 470, 0.5 * pop(t, T0("talking") - 0.2), t, eyes="wide", mouth_="open", legs=False, blink_off=1) if t >= T0("talking") - 0.2 else ""))
+    if t >= T0("talking") - 0.2:
+        a = ease(k(t, T0("talking") - 0.2, 0.4))
+        art += f'<path d="M540,860 L500,760 L580,700 L520,600" fill="none" stroke="{YEL}" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity="{a*(0.6+0.4*math.sin(t*20)):.2f}"/>'
+    return shock_open(t, art, 0, T0("and", 1) if False else T0("talking") - 0.4, "2ND BRAIN?!", "IT'S TALKING TO YOU", "#5a0a2a", "#7a1a3a", YEL, MINT)
+
 BEATS = [
-    (0.0, lambda t: s_hook(t, 0.0)),
+    (0.0, lambda t: s_open(t, 0.0)),
+    (OFF, lambda t: s_hook(t, OFF)),
     (T("wrapped"), lambda t: s_tube(t, T("wrapped"))),
     (T("scientists"), lambda t: s_ens(t, T("scientists"))),
     (T("hundreds") - 0.3, lambda t: s_count(t, T("hundreds") - 0.3)),
@@ -203,9 +215,9 @@ BEATS = [
     (T("head", 2) - 0.25, lambda t: s_bossvs(t, T("head", 2) - 0.25)),
     (T("next"), lambda t: s_end(t, T("next"))),
 ]
-HITS = [(0.1, 12, YEL), (T("seriously"), 14, RED), (T("9"), 10, YEL), (T("second"), 12, YEL), (T("cord"), 10, YEL),
+HITS = [(0.0, 22, "#fff"), (T0("talking") - 0.1, 18, YEL), (0.1 + OFF, 12, YEL), (T("seriously"), 14, RED), (T("9"), 10, YEL), (T("second"), 12, YEL), (T("cord"), 10, YEL),
         (T("vagus"), 10, YEL), (T("90%"), 16, MINT), (T("knot"), 12, RED), (T("belly"), 10, ORANGE), (T("technically"), 10, MINT)]
-FX = [("impact", 0.1), ("pop", T("own")), ("buzzer", T("seriously")), ("whoosh", T("tube")), ("impact", T("9")), ("pop", T("hidden")), ("pop", T("nerve")),
+FX = [("impact", 0.0), ("whoosh", 0.05), ("impact", T0("talking") - 0.1), ("impact", 0.1 + OFF), ("pop", T("own")), ("buzzer", T("seriously")), ("whoosh", T("tube")), ("impact", T("9")), ("pop", T("hidden")), ("pop", T("nerve")),
       ("pop", T("enteric")), ("impact", T("second")), ("pop", T("hundreds")), ("pop", T("more")), ("ding", T("cord")),
       ("pop", T("squeezes")), ("pop", T("mixes")), ("pop", T("fast")), ("pop", T("without")), ("impact", T("here's")), ("whoosh", T("connected")),
       ("pop", T("vagus")), ("impact", T("90%")), ("pop", T("way")), ("pop", T("butterflies")), ("pop", T("exam")), ("buzzer", T("knot")),

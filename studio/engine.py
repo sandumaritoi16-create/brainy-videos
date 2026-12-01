@@ -129,3 +129,41 @@ def preview(times, out="sheet.jpg", cols=5, s=0.3):
 def main(argv):
     if argv[1] == "render": render()
     else: preview([float(x) for x in argv[2:]])
+
+# ---------- shock-open helpers ----------
+def rays(t, c1, c2, cx=540, cy=760, n=14, spin=18):
+    o = f'<rect width="1080" height="1920" fill="{c1}"/>'
+    for i in range(n):
+        a0 = math.radians(i * 360 / n + t * spin); a1 = a0 + math.radians(360 / n / 2)
+        R = 2400
+        o += f'<path d="M{cx},{cy} L{f(cx+R*math.cos(a0))},{f(cy+R*math.sin(a0))} L{f(cx+R*math.cos(a1))},{f(cy+R*math.sin(a1))}Z" fill="{c2}"/>'
+    return o + f'<circle cx="{cx}" cy="{cy}" r="520" fill="url(#glowY)" opacity="0.55"/>'
+
+def speedlines(t, n=22, col="#fff"):
+    o = ""; r = random.Random(int(t * 12))
+    for i in range(n):
+        a = r.uniform(0, 6.283); d0 = r.uniform(560, 700); d1 = d0 + r.uniform(160, 420)
+        o += f'<line x1="{f(540+d0*math.cos(a))}" y1="{f(760+d0*math.sin(a))}" x2="{f(540+d1*math.cos(a))}" y2="{f(760+d1*math.sin(a))}" stroke="{col}" stroke-width="{r.uniform(5,12):.0f}" stroke-linecap="round" opacity="0.7"/>'
+    return o
+
+def shock_open(t, art, t1, t2, line1, line2, c1, c2, col1=YEL, col2=RED, sub=None):
+    """Hook scene: rays, punch-in camera, text on screen from frame 0, second punch at t2."""
+    z = 1.32 - 0.32 * ease(k(t, 0, 0.3)) + 0.025 * math.sin(t * 9)
+    if t >= t2: z += 0.14 * (1 - ease(k(t, t2, 0.25)))
+    o = rays(t, c1, c2) + speedlines(t)
+    o += cam(art, z, 540, 800)
+    fit = lambda s_, mx: min(mx, 940 / (0.72 * len(s_)))
+    s1 = 1.2 - 0.2 * ease(k(t, 0, 0.16))
+    if t < t2:
+        o += G(text(line1, 0, 0, fit(line1, 150), col1, sw=16), 540, 260, s1, rot=-3)
+    else:
+        o += G(text(line1, 0, 0, fit(line1, 96), "#fff", sw=14), 540, 210, 1.0, rot=-3, op=0.9)
+        o += G(text(line2, 0, 0, fit(line2, 120), col2, sw=16), 540, 345, slam(t, t2) * 0.85 + 0.15 * (t >= t2), rot=2)
+    if sub: o += sub
+    return o
+
+def rehook_T(off):
+    def T_(word, n=1):
+        hits = [s for s, e, w in make3.WORDS if s >= off - 0.01 and w.lower().strip(".,?!") == word.lower()]
+        return hits[n - 1]
+    return T_

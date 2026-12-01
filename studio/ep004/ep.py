@@ -2,6 +2,9 @@ import os, sys, math, random
 os.environ["EP_DIR"] = "/home/claude/ep004"
 sys.path.insert(0, "/home/claude/toon")
 from engine import *
+OFF = float(open(EP + '/hook_off').read())
+T = rehook_T(OFF)
+T0 = lambda w, n=1: make3.T(w, n)  # includes hook words
 
 def counter(s, w=520, col=MINT):
     return (f'<rect x="{-w/2}" y="-90" width="{w}" height="180" rx="40" fill="#1a1a2e" stroke="{OL}" stroke-width="10"/>'
@@ -136,8 +139,18 @@ def s_end(t, t0):
         o += P("HOW MANY TODAY?", 330, 760, t, T("today"), 40)
     return o
 
+def s_open(t, t0):
+    x = ease(k(t, T0("chasing"), 0.3))
+    art = G(counter("10,000", 620, RED if x > 0.5 else MINT), 540, 700, 1.25)
+    if t >= T0("chasing"):
+        art += G(f'<path d="M-280,-140 L280,140 M280,-140 L-280,140" stroke="{RED}" stroke-width="40" stroke-linecap="round"/>', 540, 700, slam(t, T0("chasing")))
+    if t >= T0("much"):
+        art += G(f'<path d="M0,-120 L0,90 M-80,20 L0,110 L80,20" fill="none" stroke="{MINT}" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>', 540, 1060, pop(t, T0("much")))
+    return shock_open(t, art, 0, T0("science") - 0.1, "STOP!", "THE REAL NUMBER IS LOWER", "#0a2a1a", "#14422a", RED, MINT)
+
 BEATS = [
-    (0.0, lambda t: s_hook(t, 0.0)),
+    (0.0, lambda t: s_open(t, 0.0)),
+    (OFF, lambda t: s_hook(t, OFF)),
     (T("scientists"), lambda t: s_study(t, T("scientists"))),
     (T("they") - 0.1, lambda t: s_compare(t, T("they") - 0.1)),
     (T("at") - 0.1, lambda t: s_stats(t, T("at") - 0.1)),
@@ -146,9 +159,9 @@ BEATS = [
     (T("remember") - 0.1, lambda t: s_caveat(t, T("remember") - 0.1)),
     (T("don't") - 0.3, lambda t: s_end(t, T("don't") - 0.3)),
 ]
-HITS = [(1.8, 12, MINT), (T("science") - 0.2, 12, YEL), (T("57"), 10, YEL), (T("7,000"), 10, MINT), (T("47%"), 14, RED), (T("38%"), 10, PURPLE),
+HITS = [(0.0, 22, "#fff"), (T0("chasing"), 18, RED), (T0("science") - 0.1, 14, MINT), (1.8 + OFF, 12, MINT), (T("science") - 0.2, 12, YEL), (T("57"), 10, YEL), (T("7,000"), 10, MINT), (T("47%"), 14, RED), (T("38%"), 10, PURPLE),
         (T("22%"), 10, BLUE), (T("level"), 10, YEL), (T("gains") - 0.2, 10, YEL), (T("links"), 12, YEL)]
-FX = [("pop", 0.0), ("ding", 1.8), ("impact", T("science") - 0.2), ("pop", T("lancet")), ("impact", T("57")), ("whoosh", T("160,000") - 0.3),
+FX = [("impact", 0.0), ("whoosh", 0.05), ("impact", T0("science") - 0.1), ("pop", 0.0 + OFF), ("ding", 1.8 + OFF), ("impact", T("science") - 0.2), ("pop", T("lancet")), ("impact", T("57")), ("whoosh", T("160,000") - 0.3),
       ("pop", T("adults")), ("pop", T("2,000")), ("impact", T("7,000")), ("pop", T("with", 2)), ("impact", T("47%")), ("impact", T("38%")), ("impact", T("22%")),
       ("impact", T("and") + 0.1), ("pop", T("level")), ("pop", T("heart")), ("pop", T("2,000", 2)), ("pop", T("4,000")), ("ding", T("gains")),
       ("buzzer", T("links")), ("pop", T("perfect")), ("ding", T("yesterday")), ("pop", T("so")), ("pop", T("today"))]

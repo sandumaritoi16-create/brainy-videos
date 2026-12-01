@@ -2,6 +2,9 @@ import os, sys, math, random
 os.environ["EP_DIR"] = "/home/claude/ep005"
 sys.path.insert(0, "/home/claude/toon")
 from engine import *
+OFF = float(open(EP + '/hook_off').read())
+T = rehook_T(OFF)
+T0 = lambda w, n=1: make3.T(w, n)  # includes hook words
 
 def plate(empty=True):
     return (f'<ellipse cx="0" cy="0" rx="130" ry="40" fill="#fff" stroke="{OL}" stroke-width="8"/><ellipse cx="0" cy="-4" rx="86" ry="24" fill="#eef" stroke="{OL}" stroke-width="4"/>'
@@ -138,8 +141,18 @@ def s_end(t, t0):
                 props={"R": snack()} if hung else {})
     return o
 
+def s_open(t, t0):
+    sh = 6 * math.sin(t * 40)
+    art = brainy(540 + sh, 820, 1.15 * (0.7 + 0.3 * ease(k(t, 0, 0.2))), t, eyes="open", brows="angry", mouth_="scream", rot=4 * math.sin(t * 30), blink_off=1, arms=((150, 30), (-150, -30)))
+    for i in range(3):
+        p = ((t * 1.4 + i / 3) % 1)
+        art += f'<circle cx="{f(380 + i*160)}" cy="{f(470 - 260*p)}" r="{f(40 + 50*p)}" fill="#fff" opacity="{0.7*math.sin(p*math.pi):.2f}"/>'
+    art += G(plate(), 540, 1150, 1.0)
+    return shock_open(t, art, 0, T0("scientists") - 0.1, "HUNGER = ANGER", "SCIENCE MEASURED IT", "#4a0008", "#7a0a14", YEL, "#fff")
+
 BEATS = [
-    (0.0, lambda t: s_hook(t, 0.0)),
+    (0.0, lambda t: s_open(t, 0.0)),
+    (OFF, lambda t: s_hook(t, OFF)),
     (T("researchers") - 0.1, lambda t: s_study(t, T("researchers") - 0.1)),
     (T("five") - 0.2, lambda t: s_app(t, T("five") - 0.2)),
     (T("result") - 0.1, lambda t: s_result(t, T("result") - 0.1)),
@@ -149,9 +162,9 @@ BEATS = [
     (T("good") - 0.2, lambda t: s_good(t, T("good") - 0.2)),
     (T("so") - 0.1, lambda t: s_end(t, T("so") - 0.1)),
 ]
-HITS = [(T("hangry"), 16, YEL), (T("real"), 10, MINT), (T("64"), 10, YEL), (T("angrier"), 14, RED), (T("37%"), 12, ORANGE), (T("34%"), 12, RED),
+HITS = [(0.0, 22, "#fff"), (T0("scientists") - 0.1, 16, YEL), (T("hangry"), 16, YEL), (T("real"), 10, MINT), (T("64"), 10, YEL), (T("angrier"), 14, RED), (T("37%"), 12, ORANGE), (T("34%"), 12, RED),
         (T("lab"), 12, RED), (T("fight"), 8, BLUE), (T("hungry", 2), 12, ORANGE)]
-FX = [("pop", 0.3), ("buzzer", 0.8), ("pop", T("skipped")), ("impact", T("hangry")), ("ding", T("real")), ("pop", T("uk")), ("whoosh", T("64") - 0.2),
+FX = [("impact", 0.0), ("whoosh", 0.05), ("impact", T0("scientists") - 0.1), ("pop", 0.3 + OFF), ("buzzer", 0.8 + OFF), ("pop", T("skipped")), ("impact", T("hangry")), ("ding", T("real")), ("pop", T("uk")), ("whoosh", T("64") - 0.2),
       ("impact", T("64")), ("pop", T("3")), ("pop", T("five")), ("pop", T("app")), ("tick", T("hungry")), ("tick", T("feel")),
       ("pop", T("hungrier")), ("buzzer", T("angrier")), ("pop", T("less")), ("impact", T("37%")), ("impact", T("34%")), ("pop", T("ups")),
       ("pop", T("age")), ("pop", T("sex")), ("pop", T("diet")), ("impact", T("accounting")), ("buzzer", T("lab")), ("pop", T("work")), ("pop", T("home")),
