@@ -92,6 +92,7 @@ def frame_svg(t):
         d = t - h
         if 0 <= d < 0.35:
             a = amp * math.exp(-d * 10); dx += a * math.sin(d * 90); dy += a * math.cos(d * 77)
+            if h < 0.1: continue  # first frame must stay clean and readable in the feed
             flash = f'<rect width="1080" height="1920" fill="{col}" opacity="{0.28*(1-d/0.35):.3f}"/>'
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">{DEFS}'
             f'<rect width="1080" height="1920" fill="#000"/>{G(body, dx, dy)}{follow_card(t)}{flash}<rect width="1080" height="1920" fill="url(#vig)"/></svg>')
