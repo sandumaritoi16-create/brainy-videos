@@ -39,12 +39,43 @@ def setup(beats, hits, fx, name, key_words=""):
     CFG.update(BEATS=beats, HITS=hits, FX=fx, NAME=name)
     make3.KEY = set(key_words.lower().split()) | {"follow"}
 
+TT_RED = "#fe2c55"
+def hand(rot=-20):
+    return G(f'<path d="M-14,-70 Q-14,-90 0,-90 Q14,-90 14,-70 L14,-10 L40,-4 Q62,0 60,24 L52,80 L-30,80 L-56,24 Q-64,6 -48,0 L-14,16Z" fill="#ffd9b8" stroke="{OL}" stroke-width="7" stroke-linejoin="round"/>', 0, 0, 1, rot=rot)
+
+def follow_btn(t, t0, x=830, y=120, s=1.0, dur=3.2, loop=False):
+    """TikTok-style avatar + red FOLLOW button that gets tapped."""
+    if t < t0 or (not loop and t > t0 + dur): return ""
+    u = t - t0
+    if loop: u = 0.4 + (u % 2.4)
+    op = 1.0 if loop else (1 - ease(k(t, t0 + dur - 0.3, 0.3)))
+    tap = 0.9
+    done = u >= tap + 0.1
+    press = 1 - 0.12 * math.exp(-((u - tap) / 0.08) ** 2)
+    av = (f'<circle cx="-150" cy="0" r="58" fill="#fff" stroke="{OL}" stroke-width="7"/>'
+          + G(brainy(0, 0, 0.22, t, eyes="happy", mouth_="grin", legs=False), -150, 20))
+    w = 250
+    btn = (f'<rect x="{-w/2}" y="-46" width="{w}" height="92" rx="20" fill="{"#3a3a4a" if done else TT_RED}" stroke="{OL}" stroke-width="7"/>'
+           + text("FOLLOWING" if done else "+ FOLLOW", 0, 15, 40 if done else 44, "#fff", stroke=None))
+    o = av + G(btn, 60, 0, press)
+    p_ = ease(k(u, 0.3, tap - 0.3)); hx = 60 + 60 * (1 - p_); hy = 70 + 90 * (1 - p_)
+    if 0.3 < u < tap + 0.7: o += G(hand(), hx + 30, hy + 30, 0.8)
+    if done:
+        for i in range(6):
+            a = math.radians(i * 60 - 90); d = 140 * ease(k(u, tap + 0.1, 0.5))
+            o += G(f'<path d="M0,10 C-24,-6 -20,-26 -8,-26 C-2,-26 0,-20 0,-18 C0,-20 2,-26 8,-26 C20,-26 24,-6 0,10Z" fill="{TT_RED}"/>',
+                   60 + d * math.cos(a), d * math.sin(a), 1.4, op=1 - k(u, tap + 0.4, 0.4))
+    return G(o, x, y, s * pop(t, t0, 0.3), op=op)
+
+MID_FOLLOW = 0.42 * VO_LEN
 def follow_card(t):
     t0 = VO_LEN + 0.2
-    if t < t0: return ""
-    return (f'<rect width="1080" height="1920" fill="#0b0a24" opacity="{0.9*fade(t, t0, 0.3):.2f}"/>'
-            + brainy(540, 820, 0.9 * pop(t, t0), t, eyes="happy", mouth_="grin", arms=((150, -30), (-150, 30)), brows="up")
-            + pill("FOLLOW FOR MORE", 540, 1200, 54, s_=pop(t, t0 + 0.2) * (1 + 0.04 * math.sin(t * 7))))
+    o = follow_btn(t, MID_FOLLOW, 790, 130, 1.15)
+    if t < t0: return o
+    return (o + f'<rect width="1080" height="1920" fill="#0b0a24" opacity="{0.88*fade(t, t0, 0.3):.2f}"/>'
+            + brainy(540, 760, 0.9 * pop(t, t0), t, eyes="happy", mouth_="grin", arms=((150, -30), (-150, 30)), brows="up")
+            + G(text("FOLLOW FOR MORE", 0, 0, 72, YEL), 540, 1060, pop(t, t0 + 0.15))
+            + follow_btn(t, t0 + 0.2, 560, 1220, 1.5, loop=True))
 
 def beat_at(t): return max(j for j, b in enumerate(CFG["BEATS"]) if b[0] <= t)
 
@@ -110,7 +141,7 @@ def render(workers=2):
             parts.append(name)
     with open(f"{OUT}/list.txt", "w") as fh: fh.writelines(f"file '{n}'\n" for n in parts)
     n = int(END * SR); fxs = np.zeros(n)
-    fx = CFG["FX"] + [("whoosh", b[0] - 0.12) for b in B[1:]] + [("impact", VO_LEN + 0.2), ("pop", VO_LEN + 0.4)]
+    fx = CFG["FX"] + [("whoosh", b[0] - 0.12) for b in B[1:]] + [("impact", VO_LEN + 0.2), ("pop", VO_LEN + 0.4), ("pop", MID_FOLLOW), ("ding", MID_FOLLOW + 1.0), ("ding", VO_LEN + 1.5)]
     for nm, tt in fx:
         sig = sfx(nm); i0 = int(max(0, tt) * SR); j = min(n, i0 + len(sig)); fxs[i0:j] += sig[: j - i0]
     bed = np.clip(music(END, [], start=0.0) * 0.16 + fxs * 0.28, -0.99, 0.99)
