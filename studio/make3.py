@@ -6,7 +6,7 @@ from scipy.io import wavfile
 sys.path.insert(0, "/home/claude/rechte60")
 from make2 import W, H, FPS, SR, font, k, ease, back, emoji, pill, blob, comp, put, sfx, music, INK, YEL, RED, GRN
 
-OUT = "/home/claude/sleep"
+OUT = os.environ.get("EP_DIR", "/home/claude/sleep")
 WORDS = [(int(s) / 1000, int(e) / 1000, w) for s, e, w in (l.rstrip("\n").split("\t") for l in open(f"{OUT}/words.tsv"))]
 END = WORDS[-1][1] + 0.75
 PURPLE, ORANGE, MINT = (176, 128, 255), (255, 128, 72), (61, 220, 151)
