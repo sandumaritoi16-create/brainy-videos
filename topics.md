@@ -9,6 +9,7 @@
 | 005 | 2026-12-01 | Hangry is real (PLOS One 2022) | videos/ep005-hangry.mp4 |
 | 006 | 2026-12-01 | Music chills and dopamine (McGill, Nature Neuroscience 2011) | videos/ep006-music-chills.mp4 |
 | 007 | 2026-12-02 | Knuckle cracking does not cause arthritis (Unger 1998; deWeber JABFM 2011; Kawchuk PLOS One 2015) | videos/ep007-knuckle-cracking.mp4 |
+| 008 | 2026-12-02 | Sugar rush is a myth (Mantantzis et al., Neurosci Biobehav Rev 2019; Hoover & Milich 1994) | videos/ep008-sugar-rush-myth.mp4 |
 
 New episodes: studio/engine.py + studio/epNNN/ep.py (set EP_DIR with voice.wav + words.tsv).
 
