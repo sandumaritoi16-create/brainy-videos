@@ -8,5 +8,9 @@
 | 004 | 2026-12-01 | Daily steps: 7,000 vs 10,000 (Lancet Public Health 2025) | videos/ep004-steps.mp4 |
 | 005 | 2026-12-01 | Hangry is real (PLOS One 2022) | videos/ep005-hangry.mp4 |
 | 006 | 2026-12-01 | Music chills and dopamine (McGill, Nature Neuroscience 2011) | videos/ep006-music-chills.mp4 |
+| 007 | 2026-12-02 | Knuckle cracking does not cause arthritis (Unger 1998; deWeber JABFM 2011; Kawchuk PLOS One 2015) | videos/ep007-knuckle-cracking.mp4 |
 
 New episodes: studio/engine.py + studio/epNNN/ep.py (set EP_DIR with voice.wav + words.tsv).
+
+## Learnings
+- 2026-12-02 (stats of 12-01): myth-buster + number hook held best (steps "You DON'T need 10,000": 10.1 s avg, 50% at 2 s, 30% at 5 s); "your body after X" got the most views (no-sleep: 211 views, 2 shares). Abstract topics (gut, caffeine timeline) lost 65-73% by 3 s -> from ep007: myth-buster "your body" topics + thumbnail-first hook (engine.thumb_open: huge stacked claim + close-up Brainy at frame 0). TTS drops the last sentence: end script with "...question? Comment below!" so the question survives.

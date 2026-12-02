@@ -199,3 +199,32 @@ def rehook_T(off):
         hits = [s for s, e, w in make3.WORDS if s >= off - 0.01 and w.lower().strip(".,?!") == word.lower()]
         return hits[n - 1]
     return T_
+
+# ---------- thumbnail-first hook (frame 0 = thumbnail) ----------
+def fit_size(s, maxw=860, mx=170, cw=0.7):
+    return min(mx, maxw / (cw * max(1, len(s))))
+
+def burst(s, size=56, fill=YEL, fg=OL, n=12, r=None):
+    """Comic explosion star with a word inside (e.g. CRACK!, POP!)."""
+    r = r or len(s) * size * 0.42 + 50
+    pts = " ".join(f"{f((r if i % 2 == 0 else r*0.7)*math.cos(math.pi*i/n))},{f((r if i % 2 == 0 else r*0.7)*0.62*math.sin(math.pi*i/n))}" for i in range(2 * n))
+    return f'<polygon points="{pts}" fill="{fill}" stroke="{OL}" stroke-width="8" stroke-linejoin="round"/>' + text(s, 0, 4, size, fg, stroke=None)
+
+def banner(s, size, fill=YEL, fg=OL, rot=-3):
+    w = len(s) * size * 0.68 + size * 1.0; h = size * 1.45
+    return G(f'<rect x="{f(-w/2)}" y="{f(-h/2)}" width="{f(w)}" height="{f(h)}" rx="{f(h*0.22)}" fill="{fill}" stroke="{OL}" stroke-width="10"/>'
+             + text(s, 0, size * 0.05, size, fg, stroke=None), 0, 0, 1, rot=rot)
+
+def thumb_open(t, art, lines, ban, c1, c2, col1="#fff", fill2=YEL, fg2=OL, y0=190, extra=""):
+    """Hook scene that is already a thumbnail at t=0: huge stacked claim (lines + banner) on top, close-up art, punch-in camera."""
+    z = 1.28 - 0.28 * ease(k(t, 0, 0.35)) + 0.02 * math.sin(t * 9)
+    o = rays(t, c1, c2, cy=900) + speedlines(t)
+    o += cam(art, z, 540, 900)
+    s1 = 1.15 - 0.15 * ease(k(t, 0, 0.18))
+    y = y0
+    for ln in lines:
+        sz = fit_size(ln, 780, 150)
+        o += G(text(ln, 0, 0, sz, col1, sw=18), 540, y + sz * 0.5, s1, rot=-2); y += sz * 1.02
+    sz2 = fit_size(ban, 740, 120)
+    o += G(banner(ban, sz2, fill2, fg2), 540, y + sz2 * 0.85, s1 * (1 + 0.03 * math.sin(t * 7)))
+    return o + extra
